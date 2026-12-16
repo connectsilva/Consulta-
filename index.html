@@ -2,345 +2,683 @@
 <html lang="pt-br">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Health Agenda Pro</title>
-
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#00e676">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#070809">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
-
+<title>Agenda Saúde Pro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
     :root {
-        --p-primary: #00e676;
-        --p-secondary: #2196f3;
-        --p-accent: #f59e0b;
-        --p-danger: #ff5252;
-        --p-bg: #0f1216;
-        --p-card: #1a1f26; 
-        --p-text: #ffffff;
-        --p-input: #252c36;
-        --p-radius: 24px;
-        --p-gray-light: #b0b3b8;
-    }
-
-    body.claro {
-        --p-bg: #f0f2f5;
-        --p-card: #ffffff;
-        --p-text: #1a1f26;
-        --p-input: #f5f7fa;
-        --p-gray-light: #5f6368;
+        color-scheme: dark;
+        --bg: #070809;
+        --bg-2: #0d0f13;
+        --card: #14171c;
+        --card-2: #1b2027;
+        --line: rgba(255, 255, 255, 0.07);
+        --text: #eef1f4;
+        --muted: #98a1ab;
+        --primary: #00e676;
+        --primary-deep: #00b85c;
+        --cyan: #29b6f6;
+        --amber: #ffb300;
+        --danger: #ff5c5c;
+        --radius: 18px;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
+    html, body { margin: 0; padding: 0; }
+
     body {
-        background: var(--p-bg);
-        color: var(--p-text);
-        font-family: 'Segoe UI', Roboto, sans-serif;
-        margin: 0; padding: 0;
+        background:
+            radial-gradient(1200px 500px at 80% -10%, rgba(0, 230, 118, 0.08), transparent 60%),
+            radial-gradient(900px 400px at -10% 20%, rgba(41, 182, 246, 0.06), transparent 60%),
+            var(--bg);
+        color: var(--text);
+        font-family: 'Inter', 'Segoe UI', Roboto, system-ui, sans-serif;
         min-height: 100vh;
-        overflow-y: auto;
-        transition: 0.3s;
+        padding-bottom: calc(40px + env(safe-area-inset-bottom));
     }
 
-    /* --- MENU CONFIGURAÇÕES --- */
+    /* ---------- HEADER ---------- */
+    .topbar {
+        position: sticky; top: 0; z-index: 900;
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 14px 20px;
+        background: rgba(7, 8, 9, 0.82);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--line);
+    }
+    .topbar .brand { display: flex; flex-direction: column; line-height: 1.2; }
+    .topbar .brand b { font-size: 17px; font-weight: 800; letter-spacing: .2px; }
+    .topbar .brand small { color: var(--muted); font-size: 11px; font-weight: 500; }
     .engrenagem {
-        position: fixed; top: 20px; right: 20px;
-        background: var(--p-card); width: 45px; height: 45px;
+        background: var(--card); width: 42px; height: 42px;
         display: flex; align-items: center; justify-content: center;
-        border-radius: 50%; box-shadow: 0 4px 15px rgba(0,0,0,0.3);
-        cursor: pointer; z-index: 1000; font-size: 20px;
-        border: 1px solid rgba(255,255,255,0.1);
+        border-radius: 50%; font-size: 18px; cursor: pointer;
+        border: 1px solid var(--line); color: var(--text);
+        transition: transform .3s;
     }
+    .engrenagem:active { transform: rotate(60deg); }
 
+    /* ---------- DRAWER ---------- */
+    .drawer-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,.55);
+        opacity: 0; pointer-events: none; transition: .3s; z-index: 1000;
+    }
+    .drawer-overlay.aberto { opacity: 1; pointer-events: auto; }
     .config-menu {
-        position: fixed; top: 0; right: -100%; width: 90%; max-width: 380px;
-        height: 100%; background: var(--p-card); z-index: 1001;
-        transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        padding: 25px; box-shadow: -10px 0 30px rgba(0,0,0,0.5);
+        position: fixed; top: 0; right: -100%; width: 88%; max-width: 360px;
+        height: 100%; background: var(--bg-2); z-index: 1001;
+        transition: right .38s cubic-bezier(.4,0,.2,1);
+        padding: 20px 18px calc(24px + env(safe-area-inset-bottom));
+        box-shadow: -12px 0 34px rgba(0,0,0,.6);
+        overflow-y: auto;
     }
     .config-menu.aberto { right: 0; }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .drawer-head b { font-size: 16px; }
+    .drawer-close { color: var(--primary); font-weight: 700; font-size: 13px; cursor: pointer; background: none; border: none; }
 
-    /* --- ESTILO ACORDEÃO (GERAL) --- */
-    .menu-card, .card, .stat-card, .consulta-item {
-        background: var(--p-card);
-        border-radius: 18px;
-        margin-bottom: 12px;
-        overflow: hidden;
-        border: 1px solid rgba(255,255,255,0.05);
+    .menu-card {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); margin-bottom: 12px; overflow: hidden;
     }
-
     .acordeao-header {
         padding: 15px; cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+        user-select: none;
     }
-
-    .acordeao-content { 
-        max-height: 0; overflow: hidden; transition: 0.4s cubic-bezier(0.4, 0, 0.2, 1); 
-        padding: 0 15px;
-    }
-    
-    .ativo > .acordeao-content, .aberto { 
-        max-height: 800px; padding-bottom: 15px; 
-    }
-
+    .acordeao-content { max-height: 0; overflow: hidden; transition: max-height .38s cubic-bezier(.4,0,.2,1); }
+    .ativo > .acordeao-content { max-height: 900px; }
+    .ativo > .acordeao-header .seta, .acordeao-header .seta { transition: transform .3s; }
+    .ativo > .acordeao-header .seta { transform: rotate(180deg); }
     .menu-item {
-        padding: 12px; background: rgba(255,255,255,0.03);
-        border-radius: 12px; margin-bottom: 8px;
-        cursor: pointer; font-size: 14px;
-        color: var(--p-gray-light);
+        padding: 12px 13px; background: var(--card-2);
+        border-radius: 12px; margin: 0 12px 9px;
+        cursor: pointer; font-size: 14px; color: var(--text);
         display: flex; justify-content: space-between; align-items: center;
+        border: none; width: calc(100% - 24px); text-align: left; font-family: inherit;
+    }
+    .menu-item small { color: var(--muted); }
+    .menu-item.danger { color: var(--danger); }
+    .menu-head { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); }
+
+    /* ---------- LAYOUT ---------- */
+    .app-container { max-width: 520px; margin: 0 auto; padding: 22px 18px 0; }
+
+    .hero-card {
+        background: linear-gradient(135deg, rgba(0,230,118,.16), rgba(41,182,246,.12));
+        border: 1px solid rgba(0,230,118,.28);
+        border-radius: 22px; padding: 18px; margin-bottom: 16px;
+        position: relative; overflow: hidden;
+    }
+    .hero-card::after {
+        content: ""; position: absolute; right: -40px; top: -40px;
+        width: 140px; height: 140px; border-radius: 50%;
+        background: radial-gradient(circle, rgba(0,230,118,.22), transparent 70%);
+    }
+    .hero-tag { font-size: 10px; font-weight: 800; letter-spacing: 1.2px; color: var(--primary); margin-bottom: 8px; }
+    .hero-name { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .hero-meta { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+    .hero-when { font-size: 13px; color: var(--text); opacity: .85; margin-bottom: 12px; }
+    .hero-count {
+        display: inline-block; padding: 7px 14px; border-radius: 30px;
+        background: rgba(0,230,118,.16); color: var(--primary);
+        font-weight: 700; font-size: 13px;
+    }
+    .hero-count.late { background: rgba(255,92,92,.16); color: var(--danger); }
+    .hero-empty {
+        background: var(--card); border: 1px dashed var(--line);
+        border-radius: 22px; padding: 26px 18px; text-align: center;
+        color: var(--muted); font-size: 14px; margin-bottom: 16px;
     }
 
-    /* --- LAYOUT PRINCIPAL --- */
-    .app-container { max-width: 500px; margin: 0 auto; padding: 20px; }
-    header { padding: 40px 0 20px; text-align: center; }
-    h1 { font-weight: 800; margin: 0; background: linear-gradient(45deg, var(--p-primary), var(--p-secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+    .stat-card {
+        background: var(--card); border: 1px solid var(--line);
+        border-radius: var(--radius); padding: 14px 16px; cursor: pointer;
+    }
+    .stat-card small { color: var(--muted); font-size: 12px; font-weight: 600; display: block; margin-bottom: 4px; }
+    .stat-card b { font-size: 24px; font-weight: 800; }
+    .stat-card .sub { font-size: 11px; color: var(--muted); margin-top: 3px; display: block; }
 
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 25px; }
-    
-    input, select { width: 100%; padding: 14px; background: var(--p-input); border: 2px solid transparent; border-radius: 14px; color: var(--p-text); font-size: 16px; margin-top: 10px; }
+    /* ---------- TABS ---------- */
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab {
+        flex: 1; padding: 10px 6px; border-radius: 12px; cursor: pointer;
+        background: var(--card); border: 1px solid var(--line);
+        color: var(--muted); font-size: 12.5px; font-weight: 600; font-family: inherit;
+    }
+    .tab.active { background: rgba(0,230,118,.14); color: var(--primary); border-color: rgba(0,230,118,.35); }
 
-    .btn-main { background: linear-gradient(135deg, #00e676, #00c853); color: white; border: none; width: 100%; padding: 16px; border-radius: 14px; font-weight: 700; cursor: pointer; margin-top: 15px; }
+    /* ---------- FORM ---------- */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 16px; overflow: hidden; }
+    .card .acordeao-header h3 { margin: 0; font-size: 16px; color: var(--primary); }
+    .form-body { padding: 0 15px 15px; }
+    label.f-label { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin: 12px 2px 5px; text-transform: uppercase; letter-spacing: .5px; }
+    input, select {
+        width: 100%; padding: 13px 14px; background: var(--card-2);
+        border: 1.5px solid transparent; border-radius: 13px;
+        color: var(--text); font-size: 15px; font-family: inherit; outline: none;
+        transition: border-color .2s;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    input::placeholder { color: #6b737d; }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator { filter: invert(.6); cursor: pointer; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-main {
+        background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+        color: #04130b; border: none; width: 100%; padding: 15px;
+        border-radius: 14px; font-weight: 800; font-size: 15px; cursor: pointer;
+        margin-top: 15px; font-family: inherit;
+        box-shadow: 0 8px 22px rgba(0,230,118,.22);
+    }
+    .btn-main:active { transform: scale(.98); }
+    .btn-cancel {
+        background: transparent; border: 1px solid var(--line); color: var(--muted);
+        width: 100%; padding: 12px; border-radius: 14px; margin-top: 9px;
+        font-weight: 600; cursor: pointer; font-family: inherit; display: none;
+    }
 
-    #toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px); background: var(--p-text); color: var(--p-bg); padding: 12px 25px; border-radius: 30px; font-weight: 700; transition: 0.4s; z-index: 9999; }
+    /* ---------- LISTA ---------- */
+    .section-title { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .8px; color: var(--muted); margin: 4px 2px 10px; }
+    .consulta-item { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 12px; overflow: hidden; }
+    .consulta-item.late-item { border-color: rgba(255,92,92,.35); }
+    .consulta-item.done-item { opacity: .72; }
+    .ci-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .ci-main b { font-size: 15px; word-break: break-word; }
+    .ci-main small { color: var(--muted); font-size: 12px; }
+    .ci-side { display: flex; align-items: center; gap: 10px; }
+    .badge { font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 20px; white-space: nowrap; }
+    .badge.soon { background: rgba(41,182,246,.15); color: var(--cyan); }
+    .badge.late { background: rgba(255,92,92,.15); color: var(--danger); }
+    .badge.done { background: rgba(0,230,118,.14); color: var(--primary); }
+    .ci-meta { font-size: 13px; color: var(--muted); margin: 2px 0 10px; line-height: 1.6; }
+    .ci-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 4px; }
+    .btn-ghost {
+        background: var(--card-2); border: 1px solid var(--line); color: var(--text);
+        padding: 9px 13px; border-radius: 11px; font-size: 13px; font-weight: 600;
+        cursor: pointer; font-family: inherit;
+    }
+    .btn-ghost.primary { color: var(--primary); border-color: rgba(0,230,118,.35); }
+    .btn-ghost.danger { color: var(--danger); }
+    .hist-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--muted); margin: 12px 0 8px; letter-spacing: .6px; }
+    .log { background: var(--card-2); border-radius: 11px; padding: 10px 12px; font-size: 13px; margin-bottom: 8px; }
+    .log small { display: block; color: var(--muted); font-size: 11.5px; margin-top: 4px; line-height: 1.5; }
+    .log-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin-bottom: 10px; font-size: 14px; }
+    .log-card small { display: block; color: var(--muted); font-size: 12px; margin-top: 5px; line-height: 1.5; }
+    .empty { text-align: center; color: var(--muted); padding: 34px 18px; font-size: 14px; background: var(--card); border: 1px dashed var(--line); border-radius: var(--radius); }
+    .empty .big { font-size: 34px; display: block; margin-bottom: 10px; }
+
+    /* ---------- TOAST ---------- */
+    #toast {
+        position: fixed; bottom: calc(28px + env(safe-area-inset-bottom)); left: 50%;
+        transform: translateX(-50%) translateY(120px);
+        background: var(--card-2); color: var(--text);
+        border: 1px solid rgba(0,230,118,.35);
+        padding: 12px 22px; border-radius: 30px; font-weight: 600; font-size: 14px;
+        transition: transform .35s cubic-bezier(.4,0,.2,1); z-index: 9999; max-width: 88%;
+        text-align: center;
+    }
+    #toast.show { transform: translateX(-50%) translateY(0); }
+
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-thumb { background: #2a3038; border-radius: 8px; }
 </style>
 </head>
 <body>
 
-<div id="toast">Pronto!</div>
-<div class="engrenagem" onclick="toggleMenu()">⚙️</div>
+<div class="drawer-overlay" id="overlay" onclick="toggleMenu()"></div>
 
-<div class="config-menu" id="configMenu">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 20px;">
-        <span style="color:var(--p-primary); font-weight:bold; cursor:pointer;" onclick="toggleMenu()">✕ VOLTAR</span>
+<header class="topbar">
+    <div class="brand">
+        <b>Agenda Saúde Pro</b>
+        <small>Sua rotina de consultas e exames</small>
+    </div>
+    <button class="engrenagem" aria-label="Abrir configurações" onclick="toggleMenu()">⚙️</button>
+</header>
+
+<div class="config-menu" id="configMenu" aria-label="Menu de configurações">
+    <div class="drawer-head">
+        <b>⚙️ Menu</b>
+        <button class="drawer-close" onclick="toggleMenu()">✕ FECHAR</button>
     </div>
 
-    <div class="menu-scroll">
-        <div class="menu-card" onclick="toggleAcordeao(this)">
-            <div class="acordeao-header" style="font-size:10px; font-weight:800; text-transform:uppercase;">🧭 Navegação <span>▼</span></div>
-            <div class="acordeao-content" onclick="event.stopPropagation()">
-                <div class="menu-item" onclick="verOpcao('agendadas')">
-                    <span>📋 Agendadas</span> <span id="countAg">0</span>
-                </div>
-                <div class="menu-item" onclick="verOpcao('concluidas')">
-                    <span>✅ Concluídas</span> <span id="countCc">0</span>
-                </div>
-                <div class="menu-item" onclick="verOpcao('historico')">
-                    <span>📜 Histórico de Reagendamento</span>
-                </div>
-            </div>
+    <div class="menu-card" onclick="toggleAcordeao(this)">
+        <div class="acordeao-header"><span class="menu-head">🧭 Navegação</span><span class="seta">▼</span></div>
+        <div class="acordeao-content" onclick="event.stopPropagation()">
+            <button class="menu-item" onclick="verOpcao('agendadas')"><span>📋 Agendadas</span><small id="countAg">0</small></button>
+            <button class="menu-item" onclick="verOpcao('concluidas')"><span>✅ Concluídas</span><small id="countCc">0</small></button>
+            <button class="menu-item" onclick="verOpcao('historico')"><span>📜 Histórico de Reagendamento</span></button>
         </div>
+    </div>
 
-        <div class="menu-card" onclick="toggleAcordeao(this)">
-            <div class="acordeao-header" style="font-size:10px; font-weight:800; text-transform:uppercase;">⚙️ Configurações <span>▼</span></div>
-            <div class="acordeao-content" onclick="event.stopPropagation()">
-                <div class="menu-item" onclick="exportarBackup()">📤 Exportar Dados</div>
-                <div class="menu-item" onclick="document.getElementById('importInput').click()">📥 Importar Dados</div>
-                <input type="file" id="importInput" style="display:none" onchange="importarBackup(event)">
-                <div class="menu-item" onclick="limparTudo()" style="color:var(--p-danger)">🗑️ Resetar Sistema</div>
-            </div>
-        </div>
-
-        <div class="menu-card" onclick="toggleAcordeao(this)">
-            <div class="acordeao-header" style="font-size:10px; font-weight:800; text-transform:uppercase;">🎨 Tema <span>▼</span></div>
-            <div class="acordeao-content" onclick="event.stopPropagation()">
-                <div style="display:flex; gap:10px;">
-                    <button class="menu-item" style="flex:1; border:none; background:var(--p-input);" onclick="setTema('dark')">🌙 Escuro</button>
-                    <button class="menu-item" style="flex:1; border:none; background:var(--p-input);" onclick="setTema('claro')">☀️ Claro</button>
-                </div>
-            </div>
+    <div class="menu-card" onclick="toggleAcordeao(this)">
+        <div class="acordeao-header"><span class="menu-head">💾 Dados</span><span class="seta">▼</span></div>
+        <div class="acordeao-content" onclick="event.stopPropagation()">
+            <button class="menu-item" onclick="exportarBackup()"><span>📤 Exportar Backup (JSON)</span></button>
+            <button class="menu-item" onclick="document.getElementById('importInput').click()"><span>📥 Importar Backup</span></button>
+            <input type="file" id="importInput" accept="application/json,.json" style="display:none" onchange="importarBackup(event)">
+            <button class="menu-item danger" onclick="limparTudo()"><span>🗑️ Resetar Sistema</span></button>
         </div>
     </div>
 </div>
 
-<div class="app-container">
-    <header>
-        <h1>Minha Agenda</h1>
-        <p style="opacity: 0.5;">Health Agenda Pro</p>
-    </header>
+<main class="app-container">
+    <div id="hero"></div>
 
     <div class="stats-grid">
-        <div class="stat-card" onclick="toggleAcordeao(this)">
-            <div class="acordeao-header" style="flex-direction:column; padding:10px;">
-                <small>Ativos</small><span id="total" style="color:var(--p-gray-light)">0</span>
-            </div>
-            <div class="acordeao-content" style="font-size:12px; text-align:center; color:var(--p-gray-light)">Total de consultas pendentes.</div>
+        <div class="stat-card" onclick="setFiltro('agendadas')">
+            <small>📋 Agendadas</small>
+            <b id="total">0</b>
+            <span class="sub">Compromissos pendentes</span>
         </div>
-        <div class="stat-card" onclick="toggleAcordeao(this)">
-            <div class="acordeao-header" style="flex-direction:column; padding:10px;">
-                <small>Próxima</small><span id="proximaDash" style="color:var(--p-gray-light)">--/--</span>
-            </div>
-            <div class="acordeao-content" style="font-size:12px; text-align:center; color:var(--p-gray-light)">Data do compromisso mais próximo.</div>
+        <div class="stat-card" onclick="setFiltro('concluidas')">
+            <small>✅ Concluídas</small>
+            <b id="totalCc">0</b>
+            <span class="sub">Finalizados com sucesso</span>
         </div>
     </div>
 
-    <div class="card" onclick="toggleAcordeao(this)" id="formCard">
+    <div class="card" id="formCard" onclick="toggleAcordeao(this)">
         <div class="acordeao-header">
-            <h3 style="margin:0; font-size: 18px; color: var(--p-primary);" id="formTitle">➕ Novo Agendamento</h3>
-            <span>▼</span>
+            <h3 id="formTitle">➕ Novo Agendamento</h3>
+            <span class="seta">▼</span>
         </div>
-        <div class="acordeao-content" id="formContent" onclick="event.stopPropagation()">
-            <input type="hidden" id="editId">
-            <input type="text" id="nome" placeholder="O que será feito?">
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                <input type="text" id="hospital" placeholder="Local">
+        <div class="form-body acordeao-content" onclick="event.stopPropagation()">
+            <form id="formAgenda">
+                <input type="hidden" id="editId">
+                <label class="f-label" for="nome">Compromisso</label>
+                <input type="text" id="nome" placeholder="Ex.: Consulta cardiologista" autocomplete="off">
+
+                <label class="f-label" for="hospital">Local</label>
+                <input type="text" id="hospital" placeholder="Ex.: Hospital São Lucas" autocomplete="off">
+
+                <label class="f-label" for="especialidade">Categoria</label>
                 <select id="especialidade">
                     <option value="Consulta">Consulta</option>
                     <option value="Retorno">Retorno</option>
                     <option value="Exame Laboratorial">Exame Laboratorial</option>
                     <option value="Exame de Imagem">Exame de Imagem</option>
+                    <option value="Vacina">Vacina</option>
+                    <option value="Outro">Outro</option>
                 </select>
-            </div>
-            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px;">
-                <input type="date" id="data">
-                <input type="time" id="hora">
-            </div>
-            <button class="btn-main" onclick="salvar()">Salvar na Agenda</button>
+
+                <div class="grid-2">
+                    <div>
+                        <label class="f-label" for="data">Data</label>
+                        <input type="date" id="data">
+                    </div>
+                    <div>
+                        <label class="f-label" for="hora">Hora</label>
+                        <input type="time" id="hora">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-main" id="btnSubmit">Salvar na Agenda</button>
+                <button type="button" class="btn-cancel" id="btnCancelEdit" onclick="cancelEdit()">✖ Cancelar edição</button>
+            </form>
         </div>
     </div>
 
-    <div id="hero"></div>
-    <div id="listaCompleta"></div>
-</div>
+    <div class="tabs">
+        <button class="tab active" data-filtro="agendadas" onclick="setFiltro('agendadas')">📋 Agendadas</button>
+        <button class="tab" data-filtro="concluidas" onclick="setFiltro('concluidas')">✅ Concluídas</button>
+        <button class="tab" data-filtro="historico" onclick="setFiltro('historico')">📜 Histórico</button>
+    </div>
+
+    <div id="lista"></div>
+</main>
+
+<div id="toast" role="status"></div>
 
 <script>
-    // Registro do Service Worker para PWA
+    // Registro do Service Worker (modo offline / instalação PWA)
     if ('serviceWorker' in navigator) {
         window.addEventListener('load', () => {
-            navigator.serviceWorker.register('./sw.js')
-                .then(reg => console.log('Service Worker registrado!', reg))
-                .catch(err => console.error('Falha ao registrar Service Worker', err));
+            navigator.serviceWorker.register('./sw.js').catch(() => {});
         });
     }
+
+    const $ = id => document.getElementById(id);
 
     const db = {
-        get: () => JSON.parse(localStorage.getItem('consultas') || "[]"),
-        set: (val) => localStorage.setItem('consultas', JSON.stringify(val))
+        get() { try { return JSON.parse(localStorage.getItem('agenda_saude_pro') || '[]'); } catch (e) { return []; } },
+        set(v) { localStorage.setItem('agenda_saude_pro', JSON.stringify(v)); }
     };
 
-    function toggleMenu() { document.getElementById('configMenu').classList.toggle('aberto'); }
-    
-    function toggleAcordeao(el) {
-        el.classList.toggle('ativo');
-        const seta = el.querySelector('span');
-        if(seta) seta.style.transform = el.classList.contains('ativo') ? 'rotate(180deg)' : 'rotate(0deg)';
+    let filtro = 'agendadas';
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function parseDt(item) {
+        return new Date(`${item.data}T${item.hora || '08:00'}:00`);
     }
+    function fmtData(iso) {
+        if (!iso) return '--/--/----';
+        const p = iso.split('-');
+        return p.length === 3 ? `${p[2]}/${p[1]}/${p[0]}` : iso;
+    }
+    function fmtSemana(iso) {
+        const dias = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+        return dias[new Date(iso + 'T12:00:00').getDay()];
+    }
+    function contagem(item) {
+        const diff = parseDt(item) - new Date();
+        if (diff <= 0) return null;
+        const mins = Math.floor(diff / 60000), h = Math.floor(mins / 60), d = Math.floor(h / 24);
+        if (d > 0) return `⏳ em ${d} dia${d > 1 ? 's' : ''} e ${h % 24}h`;
+        if (h > 0) return `⏳ em ${h}h ${mins % 60}min`;
+        return `⏳ em ${mins} minuto${mins > 1 ? 's' : ''}`;
+    }
+
+    /* ---------- MENU / ACORDEÃO ---------- */
+    function toggleMenu() {
+        $('configMenu').classList.toggle('aberto');
+        $('overlay').classList.toggle('aberto');
+    }
+    function toggleAcordeao(el) { el.classList.toggle('ativo'); }
+
+    document.addEventListener('keydown', e => {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('acordeao-header')) {
+            e.preventDefault();
+            toggleAcordeao(e.target.closest('.consulta-item, .menu-card, .card'));
+        }
+    });
 
     function verOpcao(tipo) {
+        filtro = tipo;
         toggleMenu();
-        notify("Filtrando: " + tipo);
+        render();
+        const msg = { agendadas: '📋 Mostrando agendadas', concluidas: '✅ Mostrando concluídas', historico: '📜 Mostrando histórico' };
+        notify(msg[tipo]);
     }
+    function setFiltro(tipo) { filtro = tipo; render(); }
+
+    /* ---------- CRUD ---------- */
+    $('formAgenda').addEventListener('submit', e => { e.preventDefault(); salvar(); });
 
     function salvar() {
-        const idEdit = document.getElementById('editId').value;
-        const dataIn = {
-            nome: document.getElementById('nome').value,
-            data: document.getElementById('data').value,
-            hora: document.getElementById('hora').value,
-            hospital: document.getElementById('hospital').value,
-            especialidade: document.getElementById('especialidade').value,
-            id: idEdit ? Number(idEdit) : Date.now()
-        };
+        const idEdit = $('editId').value;
+        const nome = $('nome').value.trim();
+        const data = $('data').value;
+        const hora = $('hora').value;
+        const hospital = $('hospital').value.trim();
+        const especialidade = $('especialidade').value;
 
-        if(!dataIn.nome || !dataIn.data) return notify("⚠️ Preencha Nome e Data!");
+        if (!nome) return notify('⚠️ Informe o que será feito.');
+        if (!data) return notify('⚠️ Informe a data do compromisso.');
 
-        let agenda = db.get();
-        if(idEdit) agenda = agenda.map(item => item.id == idEdit ? dataIn : item);
-        else agenda.push(dataIn);
+        const agenda = db.get();
 
-        db.set(agenda);
+        if (idEdit) {
+            const old = agenda.find(x => x.id === Number(idEdit));
+            if (old) {
+                if (old.data !== data || (old.hora || '') !== hora) {
+                    old.historico = old.historico || [];
+                    old.historico.push({
+                        acao: 'Reagendado',
+                        deData: old.data, deHora: old.hora || '',
+                        paraData: data, paraHora: hora || '',
+                        em: new Date().toISOString()
+                    });
+                }
+                old.nome = nome; old.data = data; old.hora = hora;
+                old.hospital = hospital; old.especialidade = especialidade;
+            }
+            db.set(agenda);
+            notify('✅ Compromisso atualizado!');
+        } else {
+            agenda.push({
+                id: Date.now(), nome, data, hora, hospital, especialidade,
+                status: 'agendada', criadoEm: new Date().toISOString(), concluidoEm: null, historico: []
+            });
+            db.set(agenda);
+            notify('✅ Salvo na agenda!');
+        }
         resetForm();
         render();
-        notify("✅ Salvo!");
-    }
-
-    function render() {
-        const agenda = db.get();
-        const hero = document.getElementById('hero');
-        const lista = document.getElementById('listaCompleta');
-        const agora = new Date();
-
-        const futuras = agenda.filter(a => new Date(`${a.data}T${a.hora || '00:00'}`) >= agora)
-                             .sort((a,b) => new Date(`${a.data}T${a.hora}`) - new Date(`${b.data}T${b.hora}`));
-        
-        document.getElementById('total').innerText = futuras.length;
-        document.getElementById('countAg').innerText = futuras.length;
-        document.getElementById('countCc').innerText = agenda.length - futuras.length;
-        document.getElementById('proximaDash').innerText = futuras[0] ? futuras[0].data.split('-').reverse().slice(0,2).join('/') : "--/--";
-
-        hero.innerHTML = ""; lista.innerHTML = "";
-        futuras.forEach((item, idx) => {
-            const html = `
-                <div class="consulta-item" onclick="toggleAcordeao(this)">
-                    <div class="acordeao-header">
-                        <div>
-                            <b>${item.nome}</b>
-                            <small style="color:var(--p-gray-light)">${item.data.split('-').reverse().join('/')}</small>
-                        </div>
-                        <span>▼</span>
-                    </div>
-                    <div class="acordeao-content" onclick="event.stopPropagation()">
-                        <p style="font-size:14px; margin:5px 0;">📍 ${item.hospital} | 🏥 ${item.especialidade} | 🕒 ${item.hora}</p>
-                        <div style="display:flex; gap:15px; padding-top:10px;">
-                            <button onclick="editar(${item.id})" style="background:none; border:none; cursor:pointer;">✏️ Editar</button>
-                            <button onclick="deletar(${item.id})" style="background:none; border:none; cursor:pointer; color:var(--p-danger)">✕ Excluir</button>
-                        </div>
-                    </div>
-                </div>`;
-            idx === 0 ? hero.innerHTML = html : lista.innerHTML += html;
-        });
     }
 
     function editar(id) {
         const item = db.get().find(a => a.id === id);
-        document.getElementById('editId').value = item.id;
-        document.getElementById('nome').value = item.nome;
-        document.getElementById('data').value = item.data;
-        document.getElementById('hora').value = item.hora;
-        document.getElementById('hospital').value = item.hospital;
-        document.getElementById('especialidade').value = item.especialidade;
-        
-        const card = document.getElementById('formCard');
-        if(!card.classList.contains('ativo')) toggleAcordeao(card);
+        if (!item) return;
+        $('editId').value = item.id;
+        $('nome').value = item.nome;
+        $('data').value = item.data;
+        $('hora').value = item.hora || '';
+        $('hospital').value = item.hospital || '';
+        $('especialidade').value = item.especialidade || 'Consulta';
+        $('formTitle').textContent = '✏️ Editar Agendamento';
+        $('btnCancelEdit').style.display = 'block';
+        const card = $('formCard');
+        if (!card.classList.contains('ativo')) toggleAcordeao(card);
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+    function reagendar(id) { editar(id); $('data').focus(); }
+
+    function cancelEdit() { resetForm(); notify('Edição cancelada.'); }
 
     function resetForm() {
-        document.getElementById('editId').value = "";
-        ['nome','data','hora','hospital'].forEach(id => document.getElementById(id).value = "");
+        $('editId').value = '';
+        ['nome', 'data', 'hora', 'hospital'].forEach(i => { $(i).value = ''; });
+        $('especialidade').value = 'Consulta';
+        $('formTitle').textContent = '➕ Novo Agendamento';
+        $('btnCancelEdit').style.display = 'none';
+        const card = $('formCard');
+        if (card.classList.contains('ativo')) toggleAcordeao(card);
     }
 
-    function deletar(id) { if(confirm("Apagar?")) { db.set(db.get().filter(a => a.id !== id)); render(); } }
-    function limparTudo() { if(confirm("Apagar TUDO?")) { db.set([]); render(); toggleMenu(); } }
-    function setTema(t) { document.body.classList.toggle('claro', t === 'claro'); localStorage.setItem('tema', t); }
-    function notify(msg) {
-        const t = document.getElementById('toast');
-        t.innerText = msg;
-        t.style.transform = 'translateX(-50%) translateY(0)';
-        setTimeout(() => t.style.transform = 'translateX(-50%) translateY(100px)', 3000);
+    function concluir(id) {
+        const agenda = db.get();
+        const item = agenda.find(a => a.id === id);
+        if (item) { item.status = 'concluida'; item.concluidoEm = new Date().toISOString(); db.set(agenda); }
+        render();
+        notify('✅ Marcado como concluído!');
+    }
+    function reabrir(id) {
+        const agenda = db.get();
+        const item = agenda.find(a => a.id === id);
+        if (item) { item.status = 'agendada'; item.concluidoEm = null; db.set(agenda); }
+        render();
+        notify('↩ Compromisso reaberto.');
+    }
+    function deletar(id) {
+        if (!confirm('Excluir este compromisso?')) return;
+        db.set(db.get().filter(a => a.id !== id));
+        render();
+        notify('🗑 Excluído.');
+    }
+    function limparTudo() {
+        if (!confirm('Apagar TODOS os compromissos e backups salvos? Essa ação não pode ser desfeita.')) return;
+        db.set([]);
+        toggleMenu();
+        render();
+        notify('🗑 Sistema resetado.');
     }
 
+    /* ---------- BACKUP ---------- */
     function exportarBackup() {
-        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(db.get()));
-        const downloadAnchorNode = document.createElement('a');
-        downloadAnchorNode.setAttribute("href", dataStr);
-        downloadAnchorNode.setAttribute("download", "agenda_backup.json");
-        downloadAnchorNode.click();
+        const dados = db.get();
+        const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'agenda-saude-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        notify(`📤 ${dados.length} compromisso(s) exportado(s).`);
     }
-
     function importarBackup(event) {
+        const file = event.target.files[0];
+        if (!file) return;
         const reader = new FileReader();
-        reader.onload = (e) => {
-            db.set(JSON.parse(e.target.result));
-            render();
-            notify("✅ Dados importados!");
+        reader.onload = e => {
+            try {
+                const data = JSON.parse(e.target.result);
+                if (!Array.isArray(data)) throw new Error('formato');
+                const normal = data.map((it, i) => ({
+                    id: it.id ?? (Date.now() + i),
+                    nome: String(it.nome || 'Sem título'),
+                    data: it.data || '',
+                    hora: it.hora || '',
+                    hospital: it.hospital || '',
+                    especialidade: it.especialidade || 'Consulta',
+                    status: it.status === 'concluida' ? 'concluida' : 'agendada',
+                    criadoEm: it.criadoEm || new Date().toISOString(),
+                    concluidoEm: it.concluidoEm || null,
+                    historico: Array.isArray(it.historico) ? it.historico : []
+                }));
+                db.set(normal);
+                render();
+                notify(`✅ ${normal.length} compromisso(s) importado(s)!`);
+            } catch (err) {
+                notify('❌ Arquivo inválido. Use um backup exportado por este app.');
+            }
         };
-        reader.readAsText(event.target.files[0]);
+        reader.readAsText(file);
+        event.target.value = '';
     }
 
-    if(localStorage.getItem('tema') === 'claro') setTema('claro');
+    /* ---------- RENDER ---------- */
+    function emptyHtml(icon, msg) {
+        return `<div class="empty"><span class="big">${icon}</span>${esc(msg)}</div>`;
+    }
+
+    function itemCard(a) {
+        const concl = a.status === 'concluida';
+        const badge = concl
+            ? `<span class="badge done">✅ Concluída</span>`
+            : a.atrasada
+                ? `<span class="badge late">⚠️ Atrasada</span>`
+                : `<span class="badge soon">Agendada</span>`;
+
+        const hist = (a.historico || []).slice().reverse().map(h => `
+            <div class="log">↻ ${esc(h.acao)}
+                <small>${fmtData(h.deData)} ${esc(h.deHora || '')} → ${fmtData(h.paraData)} ${esc(h.paraHora || '')}<br>${new Date(h.em).toLocaleString('pt-BR')}</small>
+            </div>`).join('');
+
+        const actions = concl
+            ? `<button class="btn-ghost" onclick="reabrir(${a.id})">↩ Reabrir</button>
+               <button class="btn-ghost danger" onclick="deletar(${a.id})">🗑 Excluir</button>`
+            : `<button class="btn-ghost primary" onclick="concluir(${a.id})">✅ Concluir</button>
+               <button class="btn-ghost" onclick="editar(${a.id})">✏️ Editar</button>
+               <button class="btn-ghost" onclick="reagendar(${a.id})">↻ Reagendar</button>
+               <button class="btn-ghost danger" onclick="deletar(${a.id})">🗑 Excluir</button>`;
+
+        return `
+        <div class="consulta-item ${concl ? 'done-item' : ''} ${a.atrasada && !concl ? 'late-item' : ''}" onclick="toggleAcordeao(this)">
+            <div class="acordeao-header" role="button" tabindex="0">
+                <div class="ci-main">
+                    <b>${esc(a.nome)}</b>
+                    <small>${fmtSemana(a.data)}, ${fmtData(a.data)} · ${esc(a.hora || '--:--')}</small>
+                </div>
+                <div class="ci-side">${badge}<span class="seta">▼</span></div>
+            </div>
+            <div class="acordeao-content" onclick="event.stopPropagation()">
+                <p class="ci-meta">📍 ${esc(a.hospital || 'Local não informado')}<br>🏥 ${esc(a.especialidade || 'Consulta')}</p>
+                <div class="ci-actions">${actions}</div>
+                ${hist ? `<div class="hist-title">Histórico de reagendamento</div>${hist}` : ''}
+            </div>
+        </div>`;
+    }
+
+    function renderHero(proxima, qtdAtrasadas) {
+        const hero = $('hero');
+        if (!proxima && qtdAtrasadas > 0) {
+            hero.innerHTML = `
+                <div class="hero-card">
+                    <div class="hero-tag" style="color:var(--danger)">⚠️ ATENÇÃO</div>
+                    <div class="hero-name" style="font-size:17px">${qtdAtrasadas} compromisso(s) atrasado(s)</div>
+                    <div class="hero-meta">Reabra a lista de agendadas e reagende ou conclua os itens vencidos.</div>
+                </div>`;
+            return;
+        }
+        if (!proxima) {
+            hero.innerHTML = `<div class="hero-empty">📭 Nenhum compromisso agendado. Toque em <b>“Novo Agendamento”</b> para começar.</div>`;
+            return;
+        }
+        hero.innerHTML = `
+            <div class="hero-card">
+                <div class="hero-tag">PRÓXIMO COMPROMISSO</div>
+                <div class="hero-name">${esc(proxima.nome)}</div>
+                <div class="hero-meta">🏥 ${esc(proxima.especialidade || 'Consulta')}${proxima.hospital ? ` · 📍 ${esc(proxima.hospital)}` : ''}</div>
+                <div class="hero-when">${fmtSemana(proxima.data)}, ${fmtData(proxima.data)} · ${esc(proxima.hora || '--:--')}</div>
+                <span class="hero-count">${contagem(proxima) || ''}</span>
+            </div>`;
+    }
+
+    function renderList(agendadas, concluidas) {
+        const el = $('lista');
+        let html = '';
+
+        if (filtro === 'historico') {
+            const logs = [];
+            db.get().forEach(a => (a.historico || []).forEach(h => logs.push({ ...h, nome: a.nome })));
+            logs.sort((a, b) => new Date(b.em) - new Date(a.em));
+            html = logs.length
+                ? logs.map(h => `
+                    <div class="log-card">
+                        <b>${esc(h.nome)}</b>
+                        <div>↻ ${esc(h.acao)}</div>
+                        <small>${fmtData(h.deData)} ${esc(h.deHora || '')} → ${fmtData(h.paraData)} ${esc(h.paraHora || '')}</small>
+                        <small>${new Date(h.em).toLocaleString('pt-BR')}</small>
+                    </div>`).join('')
+                : emptyHtml('📜', 'Nenhum reagendamento registrado ainda.');
+        } else if (filtro === 'concluidas') {
+            html = concluidas.length
+                ? `<div class="section-title">✅ Concluídas (${concluidas.length})</div>` + concluidas.map(itemCard).join('')
+                : emptyHtml('✅', 'Nenhum compromisso concluído ainda.');
+        } else {
+            html = agendadas.length
+                ? `<div class="section-title">📋 Agendadas (${agendadas.length})</div>` + agendadas.map(itemCard).join('')
+                : emptyHtml('📋', 'Nenhum compromisso agendado. Use o formulário acima para adicionar.');
+        }
+        el.innerHTML = html;
+    }
+
+    function render() {
+        const agenda = db.get();
+        const agora = new Date();
+
+        const agendadas = agenda
+            .filter(a => a.status !== 'concluida')
+            .map(a => ({ ...a, atrasada: parseDt(a) < agora }))
+            .sort((a, b) => parseDt(a) - parseDt(b));
+
+        const concluidas = agenda
+            .filter(a => a.status === 'concluida')
+            .sort((a, b) => new Date(b.concluidoEm || 0) - new Date(a.concluidoEm || 0));
+
+        $('total').textContent = agendadas.length;
+        $('totalCc').textContent = concluidas.length;
+        $('countAg').textContent = agendadas.length;
+        $('countCc').textContent = concluidas.length;
+
+        const futuras = agendadas.filter(a => !a.atrasada);
+        renderHero(futuras[0], agendadas.length - futuras.length);
+        renderList(agendadas, concluidas);
+
+        document.querySelectorAll('.tab').forEach(t =>
+            t.classList.toggle('active', t.dataset.filtro === filtro));
+    }
+
+    /* ---------- TOAST ---------- */
+    let toastTimer;
+    function notify(msg) {
+        const t = $('toast');
+        t.textContent = msg;
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
     render();
 </script>
 </body>
