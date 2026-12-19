@@ -1,12 +1,18 @@
 {
-  "name": "Health Agenda Pro",
-  "short_name": "AgendaPro",
-  "description": "Gerenciamento de consultas e exames",
+  "id": "/",
+  "name": "Agenda Saúde Pro",
+  "short_name": "Agenda Saúde",
+  "description": "Agenda de consultas, exames, retornos, remédios e medidas de saúde com tema escuro.",
+  "lang": "pt-BR",
+  "dir": "ltr",
   "start_url": "./index.html",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1216",
-  "theme_color": "#00e676",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
+  "background_color": "#070809",
+  "theme_color": "#070809",
+  "categories": ["health", "productivity", "medical"],
   "icons": [
     {
       "src": "icon-192.png",
