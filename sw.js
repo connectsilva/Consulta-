@@ -1,5 +1,5 @@
-/* Agenda Saúde Pro — Service Worker v3 (cache-first, offline, Android + iOS) */
-const CACHE = 'agenda-saude-pro-v3';
+/* Agenda Saúde Pro — Service Worker v4 (cache-first, offline, Android + iOS) */
+const CACHE = 'agenda-saude-pro-v4';
 const ASSETS = [
     './',
     './index.html',

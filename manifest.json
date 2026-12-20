@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Agenda Saúde Pro",
   "short_name": "Agenda Saúde",
-  "description": "Agenda de consultas, exames, retornos, remédios e medidas de saúde com tema escuro.",
+  "description": "Agenda local de consultas, retornos, exames, vacinas, remédios, medidas, preparos e favoritos, com tema escuro.",
   "lang": "pt-BR",
   "dir": "ltr",
   "start_url": "./index.html",

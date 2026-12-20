@@ -1,12 +1,26 @@
-AGENDA SAÚDE PRO — PWA (versão offline / instalável)
-=====================================================
+AGENDA SAÚDE PRO — PWA OFFLINE (v2.3)
+=====================================
 
 Conteúdo:
 - index.html      → aplicativo completo (HTML + CSS + JavaScript)
 - manifest.json   → configuração do PWA (nome, ícones, cores)
-- sw.js           → Service Worker (cache offline)
+- sw.js           → Service Worker com cache offline (v4)
 - icon-192.png    → ícone 192x192
 - icon-512.png    → ícone 512x512 (também mascarável)
+
+FUNCIONALIDADES LOCAIS
+----------------------
+- Compromissos de consulta, retorno, exame laboratorial, exame de imagem, vacina e outros.
+- Favoritos com estrela, cores e ícones por categoria.
+- Lista de preparos por consulta (jejum, documentos, exame anterior, chegada).
+- Remédios com horários e controle da dose tomada no dia.
+- Peso, pressão e glicose com gráfico local.
+- Cadastro de vacinas, doses, local, data aplicada e próxima dose.
+- Compartilhamento da consulta com WhatsApp fixo opcional.
+- Impressão da agenda do mês.
+- Backup JSON com compromissos, anexos, perfil, remédios, vacinas e medidas.
+- Senha de 4 dígitos; biometria/Face ID quando o navegador e o aparelho suportarem.
+- Tema escuro/claro e paletas de cores; nada é enviado para servidor.
 
 COMO USAR
 ---------
@@ -18,17 +32,17 @@ COMO USAR
 
    Depois abra: http://localhost:8000
 
-3. No celular ou computador, use a opção "Instalar aplicativo" /
-   "Adicionar à tela de início" do navegador (Chrome/Edge/Safari).
+3. No celular ou computador, use a opção “Instalar aplicativo” /
+   “Adicionar à tela de início” do navegador (Chrome, Edge ou Safari).
 
-OPÇÕES DE HOSPEDAGEM GRATUITAS
-------------------------------
-- GitHub Pages, Netlify Drop, Vercel Cloudflare Pages ou Firebase Hosting:
-  basta subir os arquivos da pasta (o index.html deve ficar na raiz).
-- Depois de publicado em HTTPS, o botão de instalar e o modo offline
-  funcionam automaticamente.
+HOSPEDAGEM ESTÁTICA GRATUITA
+-----------------------------
+Suba os arquivos da pasta em GitHub Pages, Netlify Drop, Vercel ou
+Cloudflare Pages; o index.html deve ficar na raiz. Depois de publicado
+em HTTPS, o botão de instalar e o modo offline funcionam automaticamente.
 
 DADOS
 -----
-Os compromissos ficam salvos no localStorage do navegador (por aparelho).
-Use o menu ⚙️ para exportar/importar backup em JSON.
+Os dados ficam salvos no localStorage e no IndexedDB deste aparelho.
+Use o menu ⚙️ → Dados → Exportar Backup antes de limpar o navegador
+ou trocar de aparelho; depois use Importar Backup para restaurar.
